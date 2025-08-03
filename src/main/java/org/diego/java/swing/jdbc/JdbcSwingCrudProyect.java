@@ -23,8 +23,8 @@ public class JdbcSwingCrudProyect extends JFrame {
     private ProductTableModel tableModel = new ProductTableModel();
 
     //Creamos un atributo para guardar el valor del id
-    private Long id;
-    private int row;
+    private Long id=0L;
+    private int row=0;
 
     public JdbcSwingCrudProyect() {
         /*Le damos un nombre a la ventana padre,
@@ -108,13 +108,7 @@ public class JdbcSwingCrudProyect extends JFrame {
                 tableModel.setValueAt(price,row,2);
                 tableModel.setValueAt(quantity,row,3);
             }
-            id = 0L;
-            row = -1;
-
-            //Limpiamos los campos de información
-            nameField.setText("");
-            priceField.setText("");
-            quantityField.setText("");
+            reset();
 
         });
 
@@ -132,8 +126,16 @@ public class JdbcSwingCrudProyect extends JFrame {
                 row = jTable.rowAtPoint(e.getPoint());
                 int column = jTable.columnAtPoint(e.getPoint());
 
-                if (row > 1 && column == 4){
+                if (row > -1 && column == 4){
+                    int option = JOptionPane.showConfirmDialog(null,"Esta seguro que desea eliminar el registro"+
+                            tableModel.getValueAt(row,1).toString()
+                            +"?","Cuidado Elimniar item",JOptionPane.OK_CANCEL_OPTION,JOptionPane.QUESTION_MESSAGE);
 
+                    if(option == JOptionPane.OK_OPTION){
+                    tableModel.getRows().remove(row);
+                    tableModel.fireTableDataChanged();
+                    }
+                    reset();
                 }
 
                 if(row > -1 && column > -1){
@@ -160,6 +162,16 @@ public class JdbcSwingCrudProyect extends JFrame {
         setVisible(true);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
+    }
+
+    private void reset() {
+        id = 0L;
+        row = -1;
+
+        //Limpiamos los campos de información
+        nameField.setText("");
+        priceField.setText("");
+        quantityField.setText("");
     }
 
     public static void main(String[] args) {
