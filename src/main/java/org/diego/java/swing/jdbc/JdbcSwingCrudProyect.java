@@ -1,5 +1,9 @@
 package org.diego.java.swing.jdbc;
 
+import org.diego.java.swing.jdbc.models.Product;
+import org.diego.java.swing.jdbc.repositories.ProductRepositorio;
+import org.diego.java.swing.jdbc.repositories.ProductRepositorioImp;
+
 import javax.swing.*;
 import javax.swing.table.AbstractTableModel;
 import java.awt.*;
@@ -21,6 +25,7 @@ public class JdbcSwingCrudProyect extends JFrame {
     private JTextField priceField = new JTextField();
     private JTextField quantityField = new JTextField();
     private ProductTableModel tableModel = new ProductTableModel();
+    private ProductRepositorio productRepository;
 
     //Creamos un atributo para guardar el valor del id
     private Long id=0L;
@@ -87,10 +92,11 @@ public class JdbcSwingCrudProyect extends JFrame {
                 JOptionPane.showMessageDialog(null,errors.toArray(),
                         "Error en la validacion",JOptionPane.ERROR_MESSAGE);
             }
+            Product productDb = productRepository.save(new Product(id==0?null:id,name,price,quantity));
 
             //Crea un Array de tipo Object para poder registrar los datos suministrados si el id no ha sido creado
             if(id == 0) {
-                Object[] product = new Object[]{System.currentTimeMillis(), name, price, quantity,"Remove"};
+                Object[] product = new Object[]{productDb.getId(),name, price, quantity,"Remove"};
 
                 //LLama a la lista de 'filas' para poder guardar los datos por fila
                 tableModel.getRows().add(product);
@@ -132,8 +138,9 @@ public class JdbcSwingCrudProyect extends JFrame {
                             +"?","Cuidado Elimniar item",JOptionPane.OK_CANCEL_OPTION,JOptionPane.QUESTION_MESSAGE);
 
                     if(option == JOptionPane.OK_OPTION){
-                    tableModel.getRows().remove(row);
-                    tableModel.fireTableDataChanged();
+                        productRepository.delete(id);
+                        tableModel.getRows().remove(row);
+                        tableModel.fireTableDataChanged();
                     }
                     reset();
                 }
@@ -174,18 +181,21 @@ public class JdbcSwingCrudProyect extends JFrame {
         quantityField.setText("");
     }
 
-    public static void main(String[] args) {
-
-        //Crea un objeto de la clase para llamar al constructor y visualizar las ventanas
-        new JdbcSwingCrudProyect();
-    }
-
     //Inner class responsable de la creacion del modelo de la tabla
     private class ProductTableModel extends AbstractTableModel {
 
         //Creamos un String Arrays de columnas con el nombre de los campos y filas donde se guardaran los datos
         private String[] columns = new String[]{"Id", "Nombre", "Precio", "Cantidad","Delete"};
         private List<Object[]> rows = new ArrayList<>();
+
+        public ProductTableModel() {
+             productRepository = new ProductRepositorioImp();
+            List<Product> products = productRepository.findAll();
+            for (Product pr : products){
+                Object[] rows = {pr.getId(),pr.getName(),pr.getPrice(),pr.getQuantity(),"remove"};
+                this.rows.add(rows);
+            }
+        }
 
         //Envia el objeto List con las filas
         public List<Object[]> getRows() {
@@ -221,5 +231,10 @@ public class JdbcSwingCrudProyect extends JFrame {
         public String getColumnName(int column) {
             return columns[column];
         }
+    }
+    public static void main(String[] args) {
+
+        //Crea un objeto de la clase para llamar al constructor y visualizar las ventanas
+        new JdbcSwingCrudProyect();
     }
 }
